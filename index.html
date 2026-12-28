@@ -1,227 +1,404 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Civil Structural Design Suite - v3.0</title>
-    <meta name="description" content="Advanced structural design and analysis suite with modular architecture, interactive visuals, and enhanced reporting.">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.2.1/dist/chartjs-plugin-annotation.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arif Ahmad, project engineer</title>
+<script>
+(function(){try{var t=localStorage.getItem('site.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<meta name="claude:search" content="A personal portfolio and freelance services website for a civil project engineer who works on US public works projects. Visitors browse six featured projects and two case studies, read about three freelance services (quantity takeoffs, estimates and submittal logs) and reach him through LinkedIn. Clean, light, product-site style with large type, rounded cards and a calm blue accent.">
+<meta name="description" content="Arif Ahmad, civil project engineer on US public works projects. Freelance quantity takeoffs, estimates and submittal logs.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Arif Ahmad">
+<meta property="og:title" content="Arif Ahmad, civil project engineer">
+<meta property="og:description" content="Project engineer on US public works projects. Freelance quantity takeoffs, estimates and submittal logs, plus a free IS 456 structural design suite.">
+<meta property="og:url" content="https://er101arif.github.io/structural-design-suite/">
+<meta property="og:image" content="https://er101arif.github.io/structural-design-suite/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arif Ahmad, civil project engineer, with a beam and bending moment drawing">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://er101arif.github.io/structural-design-suite/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d6a86'/%3E%3Cpath d='M6 12h20M6 12l-2 4h4zM26 12l-2 4h4zM6 18q10 12 20 0' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1214);
+--soft:light-dark(#f4f5f2,#171b1e);
+--card:light-dark(#ffffff,#1c2124);
+--ink:light-dark(#15191c,#eef1f2);
+--mute:light-dark(#5b6469,#a7b0b5);
+--line:light-dark(#e3e6e2,#2a3034);
+--accent:light-dark(#1d6a86,#7cc3dc);
+--accent-soft:light-dark(#e6f1f4,#18313b);
+--sand:light-dark(#efe9df,#23211d);
+--btn:light-dark(#15191c,#eef1f2);
+--btn-ink:light-dark(#ffffff,#0f1214)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.02em}
+h1{font-size:clamp(36px,5.6vw,60px);font-weight:800}
+h2{font-size:clamp(30px,4vw,46px);font-weight:800}
+h3{font-size:20px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+section{padding:clamp(64px,9vw,112px) 0}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:60ch}
+.kicker{color:var(--accent);font-weight:700;font-size:15px;margin-bottom:14px}
+
+/* nav */
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:24px;height:64px}
+.brand{font-weight:800;font-size:18px;text-decoration:none;letter-spacing:-.01em;margin-right:auto}
+.links{display:flex;gap:26px}
+.links a{text-decoration:none;font-weight:600;font-size:15px;color:var(--mute)}
+.links a:hover{color:var(--ink)}
+.site-tabs{display:flex;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px}
+.site-tabs a{text-decoration:none;font-weight:700;font-size:14px;color:var(--mute);padding:7px 16px;border-radius:999px;white-space:nowrap}
+.site-tabs a:hover{color:var(--ink)}
+.site-tabs a[aria-current=page]{background:var(--btn);color:var(--btn-ink)}
+.icon-btn{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none}
+@media(max-width:560px){.brand{display:none}.site-tabs{margin-right:auto}nav>.btn.small{display:none}}
+@media(max-width:760px){.links{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid var(--btn);transition:transform .15s,background .15s,color .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.solid{background:var(--btn);color:var(--btn-ink)}
+.ghost{background:transparent;color:var(--btn)}
+.ghost:hover{background:var(--btn);color:var(--btn-ink)}
+.small{min-height:40px;padding:0 18px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+
+/* hero */
+.hero{padding:clamp(40px,6vw,72px) 0 clamp(56px,7vw,88px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1{margin-bottom:22px}
+.hero .lead{margin-bottom:32px}
+.suite-card{position:relative;display:flex;flex-direction:column;gap:18px;border-radius:32px;background:var(--sand);padding:clamp(22px,3vw,34px);margin-left:auto;width:100%;text-decoration:none;color:var(--ink);border:1px solid var(--line);transition:transform .15s}
+.suite-card:hover{transform:translateY(-2px)}
+.suite-card .k{font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.suite-card h3{font-size:clamp(22px,2.4vw,28px)}
+.suite-card p{color:var(--mute);font-size:15px}
+.suite-card svg{width:100%;height:auto;color:var(--accent)}
+.suite-card .go{font-weight:700;font-size:15px}
+.suite-card .tag{position:static}
+.tag{position:absolute;left:18px;bottom:18px;right:18px;display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-radius:18px;padding:12px 16px;font-size:14px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:#3aa76d;flex:none;box-shadow:0 0 0 4px color-mix(in srgb,#3aa76d 22%,transparent)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.suite-card{max-width:520px;margin:0 auto}}
+
+/* case studies */
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:860px){.cases{grid-template-columns:minmax(0,1fr)}}
+.case{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(24px,3vw,36px);display:flex;flex-direction:column;gap:20px}
+.case .where{font-size:14px;font-weight:600;color:var(--mute)}
+.case h3{font-size:clamp(20px,2vw,24px)}
+.case dl{margin:0;display:grid;gap:16px}
+.case dt{font-weight:700;font-size:14px;color:var(--accent);margin-bottom:4px}
+.case dd{margin:0;color:var(--mute)}
+.case .result{background:var(--accent-soft);border-radius:18px;padding:16px 18px}
+.case .result dd{color:var(--ink);font-weight:600}
+/* figures */
+.figs{background:var(--soft);padding:40px 0}
+.figs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.fig b{display:block;font-size:clamp(30px,3.6vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.fig span{color:var(--mute);font-size:15px}
+@media(max-width:760px){.figs .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* projects */
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-bottom:44px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}}
+.proj{background:var(--soft);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
+.art{aspect-ratio:16/9;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.art svg{width:58%;height:auto}
+.proj .body{padding:24px 24px 28px;display:flex;flex-direction:column;gap:12px;flex:1}
+.where{font-size:14px;color:var(--mute);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.chips span{font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.win{font-size:15px;border-left:3px solid var(--accent);padding-left:12px}
+
+/* results */
+.results{background:var(--sand)}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}
+@media(max-width:900px){.res{grid-template-columns:minmax(0,1fr)}}
+.res article{background:var(--card);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.res .big{font-size:34px;font-weight:800;letter-spacing:-.02em;color:var(--accent);line-height:1.1}
+.res p{color:var(--mute)}
+
+/* services */
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:900px){.svc{grid-template-columns:minmax(0,1fr)}}
+.svc article{border:1px solid var(--line);border-radius:28px;padding:32px 28px;display:flex;flex-direction:column;gap:16px;background:var(--card)}
+.ico{width:52px;height:52px;border-radius:16px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.ico svg{width:28px;height:28px}
+.svc ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;color:var(--mute);font-size:15px}
+.svc li{display:flex;gap:10px}
+.svc li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:9px;flex:none}
+.svc .tools{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:auto}
+.price{font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--soft);border-radius:22px;padding:22px 24px;display:flex;gap:16px;align-items:flex-start}
+.step i{font-style:normal;flex:none;width:36px;height:36px;border-radius:50%;background:var(--btn);color:var(--btn-ink);display:grid;place-items:center;font-weight:800}
+.step p{color:var(--mute);font-size:15px}
+
+/* about */
+.about{background:var(--soft)}
+.ab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px)}
+@media(max-width:900px){.ab{grid-template-columns:minmax(0,1fr)}}
+.ab .lead{margin:20px 0 28px}
+.time{display:grid;gap:0}
+.job{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:20px 0;border-top:1px solid var(--line)}
+.job:last-child{border-bottom:1px solid var(--line)}
+.job .when{color:var(--mute);font-size:14px;font-weight:600}
+.job p{color:var(--mute);font-size:15px;margin-top:4px}
+@media(max-width:520px){.job{grid-template-columns:minmax(0,1fr);gap:4px}}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:40px}
+@media(max-width:620px){.facts{grid-template-columns:minmax(0,1fr)}}
+.facts div{background:var(--card);border-radius:22px;padding:22px 24px}
+.facts h3{font-size:16px;margin-bottom:8px}
+.facts p{color:var(--mute);font-size:15px}
+
+/* contact */
+.contact{background:var(--accent);color:#fff;text-align:center}
+:root[data-theme=dark] .contact{background:#16404f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .contact{background:#16404f}}
+.contact h2{max-width:20ch;margin:0 auto 18px}
+.contact p{max-width:52ch;margin:0 auto 32px;color:rgba(255,255,255,.85);font-size:18px}
+.contact .btn{background:#fff;color:#12313d;border-color:#fff}
+.contact small{display:block;margin-top:18px;color:rgba(255,255,255,.8);font-size:15px}
+footer{padding:28px 0;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+</style>
 </head>
-<body class="bg-gray-50 transition-colors duration-300">
-    <div id="loading" class="fixed inset-0 bg-white z-50 flex items-center justify-center">
-        <div class="text-center">
-            <div class="loading-spinner mx-auto mb-4"></div>
-            <p class="text-gray-600 text-lg font-medium">Initializing Civil Suite v3.0...</p>
-            <div id="loading-details" class="text-gray-500 text-sm mt-2">Loading engineering modules</div>
-            <div class="w-64 bg-gray-200 rounded-full h-2 mt-4 mx-auto">
-                <div id="loading-progress" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
-        </div>
+<body>
+
+<header>
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="#top">Arif Ahmad</a>
+    <div class="links">
+      <a href="#work">Work</a>
+      <a href="#cases">Case studies</a>
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
     </div>
+    <div class="site-tabs" role="list">
+      <a role="listitem" href="./" aria-current="page">Portfolio</a>
+      <a role="listitem" href="design-suite/">Design Suite</a>
+    </div>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch between light and dark">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.4 5.4 0 0 1-9.54-5.01A5.4 5.4 0 0 1 13.36 3.1 9.5 9.5 0 0 0 12 3z"/></svg>
+    </button>
+    <a class="btn solid small" href="#contact">Hire me</a>
+  </nav>
+</header>
 
-    <main class="min-h-screen">
-        <header class="bg-gradient-to-r from-[#5c7f67] to-[#4a6b57] text-white shadow-2xl">
-            <div class="container mx-auto px-4 py-6">
-                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-                    <div class="flex-1">
-                        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight drop-shadow-lg">
-                            🏗️ Civil Structural Design Suite
-                        </h1>
-                        <p class="text-blue-100 mt-2 flex items-center gap-2 text-sm sm:text-base">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/></svg>
-                            Professional Engineering Tools • Refactored Engine v3.0
-                        </p>
-                    </div>
-                    
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-2 rounded-xl">
-                            <label for="unit-system" class="text-sm font-medium">Units:</label>
-                            <select id="unit-system" class="bg-transparent text-white border-none focus:ring-0 text-sm">
-                                <option value="metric" class="text-black">Metric (kN, m)</option>
-                                <option value="imperial" class="text-black">Imperial (kips, ft)</option>
-                            </select>
-                        </div>
-
-                        <button id="theme-toggle" class="flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm px-4 py-2 rounded-xl transition-all duration-300 hover:scale-105">
-                            🌙 Dark
-                        </button>
-
-                        <div class="flex gap-2">
-                            <button id="export-project" class="bg-white/20 hover:bg-white/30 backdrop-blur-sm px-4 py-2 rounded-xl transition-all duration-300 hover:scale-105 text-sm font-medium">
-                                💾 Export
-                            </button>
-                            <input type="file" id="import-project" accept=".civiljson" class="hidden">
-                            <button id="import-project-button" class="bg-white/20 hover:bg-white/30 backdrop-blur-sm px-4 py-2 rounded-xl transition-all duration-300 hover:scale-105 text-sm font-medium">
-                                📂 Import
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <nav class="bg-white/95 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-40 shadow-sm">
-            <div class="container mx-auto px-4">
-                <div class="flex flex-wrap gap-2 py-4 overflow-x-auto">
-                    <button class="tab-button active" data-tab="beam-analysis">📏 Beam Analysis</button>
-                    <button class="tab-button" data-tab="column-design">🏛️ Column Design</button>
-                    <button class="tab-button" data-tab="slab-design">🧱 Slab Design</button>
-                    <button class="tab-button" data-tab="history">📚 History <span id="history-count" class="history-badge hidden"></span></button>
-                </div>
-            </div>
-        </nav>
-
-        <div class="container mx-auto px-4 py-8">
-            <div id="beam-analysis" class="tab-content module-container">
-                <div class="grid grid-cols-1 xl:grid-cols-4 gap-8">
-                    <div class="xl:col-span-1 space-y-6">
-                        <div class="result-card p-6">
-                            <h3 class="text-xl font-bold text-gray-800 mb-4">1. Beam Properties</h3>
-                            <div id="beam-visual" class="visual-box mb-6 rounded-xl">
-                                <svg id="beam-svg" width="100%" height="120" viewBox="0 0 300 120"></svg>
-                            </div>
-                            <div class="space-y-4">
-                                <div>
-                                    <label for="beamType" class="input-label">Beam Type</label>
-                                    <select id="beamType" class="form-input">
-                                        <option value="simply-supported">Simply Supported</option>
-                                        <option value="cantilever">Cantilever</option>
-                                        <option value="fixed">Fixed Both Ends</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="beamLength" class="input-label">Span Length <span class="unit-label">(m)</span></label>
-                                    <input type="number" id="beamLength" value="6.0" min="1" max="50" step="0.1" class="form-input">
-                                </div>
-                                <div class="grid grid-cols-2 gap-4">
-                                    <div>
-                                        <label for="beamWidth" class="input-label">Width <span class="unit-label">(mm)</span></label>
-                                        <input type="number" id="beamWidth" value="230" min="100" max="1000" class="form-input">
-                                    </div>
-                                    <div>
-                                        <label for="beamDepth" class="input-label">Depth <span class="unit-label">(mm)</span></label>
-                                        <input type="number" id="beamDepth" value="450" min="150" max="2000" class="form-input">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="result-card p-6">
-                            <h3 class="text-xl font-bold text-gray-800 mb-4">2. Loads & Materials</h3>
-                            <div class="space-y-4">
-                                <div>
-                                    <label for="beamDL" class="input-label">Dead Load <span class="unit-label">(kN/m)</span></label>
-                                    <input type="number" id="beamDL" value="10.0" min="0" step="0.1" class="form-input">
-                                </div>
-                                <div>
-                                    <label for="beamLL" class="input-label">Live Load <span class="unit-label">(kN/m)</span></label>
-                                    <input type="number" id="beamLL" value="15.0" min="0" step="0.1" class="form-input">
-                                </div>
-                                <div>
-                                    <label for="beamFck" class="input-label">Concrete Grade</label>
-                                    <select id="beamFck" class="form-input">
-                                        <option value="20">M20</option>
-                                        <option value="25" selected>M25</option>
-                                        <option value="30">M30</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="beamFy" class="input-label">Steel Grade</label>
-                                    <select id="beamFy" class="form-input">
-                                        <option value="415">Fe415</option>
-                                        <option value="500" selected>Fe500</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="beamCover" class="input-label">Cover <span class="unit-label">(mm)</span></label>
-                                    <input type="number" id="beamCover" value="25" min="15" max="75" class="form-input">
-                                </div>
-                            </div>
-                            <div class="mt-6 space-y-3">
-                                <button id="runBeamButton" class="run-button w-full">🚀 Run Analysis</button>
-                                <button id="printBeamReport" class="print-button w-full no-print">📄 Generate Report</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="xl:col-span-3 space-y-6">
-                        <div id="beamStatus" class="status-visual hidden"></div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                            <div class="result-card-small">
-                                <p class="result-label">Max Shear</p>
-                                <p id="beamMaxShear" class="result-value">-</p>
-                            </div>
-                            <div class="result-card-small">
-                                <p class="result-label">Max Moment</p>
-                                <p id="beamMaxMoment" class="result-value">-</p>
-                            </div>
-                            <div class="result-card-small">
-                                <p class="result-label">Max Deflection</p>
-                                <p id="beamMaxDeflection" class="result-value">-</p>
-                            </div>
-                             <div class="result-card-small">
-                                <p class="result-label">Utilization</p>
-                                <p id="beamUtilization" class="result-value">-</p>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                            <div class="result-card"><h3 class="result-title">Shear Force Diagram (SFD)</h3><div class="chart-container"><canvas id="sfd-chart"></canvas></div></div>
-                            <div class="result-card"><h3 class="result-title">Bending Moment Diagram (BMD)</h3><div class="chart-container"><canvas id="bmd-chart"></canvas></div></div>
-                        </div>
-
-                        <div class="result-card">
-                            <h3 class="result-title">Design Results</h3>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
-                                <div class="result-item"><span class="font-medium">Bottom Steel:</span><span id="beamBottomSteel" class="result-text">-</span></div>
-                                <div class="result-item"><span class="font-medium">Top Steel:</span><span id="beamTopSteel" class="result-text">-</span></div>
-                                <div class="result-item"><span class="font-medium">Shear Links:</span><span id="beamShearSteel" class="result-text">-</span></div>
-                                <div class="result-item"><span class="font-medium">Deflection Check:</span><span id="beamDeflectionCheck" class="result-text">-</span></div>
-                                <div class="result-item"><span class="font-medium">Moment Capacity:</span><span id="beamMomentCapacity" class="result-text">-</span></div>
-                                <div class="result-item"><span class="font-medium">Shear Capacity:</span><span id="beamShearCapacity" class="result-text">-</span></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="column-design" class="tab-content hidden module-container">
-                <p class="text-center text-gray-500 py-16">Column Design Module is under construction.</p>
-            </div>
-
-            <div id="slab-design" class="tab-content hidden module-container">
-                <button class="tab-button" data-tab="bbs-design">📋 Bar Bending Schedule</button>
-                 <p class="text-center text-gray-500 py-16">Slab Design Module is under construction.</p>
-            </div>
-            <div id="bbs-design" class="tab-content hidden module-container">
-    <!-- Content will be generated by JavaScript -->
-</div>
-
-            <div id="history" class="tab-content hidden">
-                <div class="result-card">
-                    <div class="flex items-center justify-between mb-6">
-                        <h3 class="result-title text-2xl">Calculation History</h3>
-                        <button id="clear-history-btn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors">
-                            🗑️ Clear All
-                        </button>
-                    </div>
-                    <div id="history-list" class="space-y-3 max-h-96 overflow-y-auto"></div>
-                </div>
-            </div>
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="kicker">Civil project engineer for US public works</p>
+        <h1>From the first takeoff to project closeout.</h1>
+        <p class="lead">I help deliver California parks, roadway, sewer and water projects, managing submittals, RFIs, change orders and subcontractors. I also take on freelance quantity takeoffs, estimates and submittal logs.</p>
+        <div class="row">
+          <a class="btn solid" href="#work">View my work</a>
+          <a class="btn ghost" href="#contact">Hire me</a>
         </div>
-    </main>
+      </div>
+      <a class="suite-card" href="design-suite/">
+        <span class="k">Free tool</span>
+        <h3>Structural Design Suite</h3>
+        <p>RCC beam, column, slab and footing checks to IS 456, with shear force and bending moment diagrams, material quantities and a bar bending schedule you can download to Excel.</p>
+        <svg viewBox="0 0 320 170" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M30 40h260"/><path d="M30 40l-10 16h20zM290 40l-10 16h20z"/><path d="M14 60h32M274 60h32"/>
+          <path d="M60 24v12M100 24v12M140 24v12M180 24v12M220 24v12M260 24v12" opacity=".55"/><path d="M50 22h220" opacity=".55"/>
+          <path d="M30 100h260" opacity=".35"/>
+          <path d="M30 100Q160 196 290 100" fill="currentColor" fill-opacity=".14"/>
+          <circle cx="160" cy="148" r="4" fill="currentColor"/>
+        </svg>
+        <span class="go">Open the design suite →</span>
+        <div class="tag"><span class="dot" aria-hidden="true"></span>Working remotely on US hours from India</div>
+      </a>
+    </div>
+  </section>
 
-    <div id="toast-container"></div>
+  <div class="figs">
+    <div class="wrap">
+      <div class="fig"><b>$117K</b><span>saved through quote comparisons</span></div>
+      <div class="fig"><b>100+</b><span>submittals managed</span></div>
+      <div class="fig"><b>6</b><span>California public works projects</span></div>
+      <div class="fig"><b>6+</b><span>subcontractors coordinated</span></div>
+    </div>
+  </div>
 
-  <!-- Fix the script order - calculationEngine must load first -->
-<script src="calculationEngine.js"></script>
-<script src="chartManager.js"></script>
-<script src="uiManager.js"></script>
-<script src="app.js"></script>
+  <section id="work">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="kicker">Portfolio</p>
+          <h2>Recent projects</h2>
+        </div>
+        <p class="lead">Public works across California, handled from procurement and submittals through billing and closeout.</p>
+      </div>
+      <div class="grid" id="projects"></div>
+    </div>
+  </section>
+
+  <section class="results">
+    <div class="wrap">
+      <p class="kicker">Results</p>
+      <h2>Problems solved on site and on paper</h2>
+      <div class="res">
+        <article>
+          <div class="big">On time</div>
+          <h3>Raised planters built in-house</h3>
+          <p>On 14th &amp; O Street Improvements, long-lead planters put the deadline at risk. I proposed designing and fabricating them in-house to spec, created the design and guided fabrication. It saved cost and kept the schedule.</p>
+        </article>
+        <article>
+          <div class="big">$30,000+</div>
+          <h3>Change order approved</h3>
+          <p>On Montebello Vista Park, I found restroom assembly work outside the bid scope, prepared the change order and defended it at the city meeting.</p>
+        </article>
+        <article>
+          <div class="big">Caught early</div>
+          <h3>Non-compliant precast stopped</h3>
+          <p>I flagged a precast structure submittal whose lid load rating, dimensions and coatings didn't meet H20 and ASTM requirements, before fabrication, avoiding rejection, return freight and delay.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="cases" style="background:var(--soft)">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="kicker">Case studies</p>
+          <h2>Problems solved on site</h2>
+        </div>
+        <p class="lead">Two examples of keeping a public works project on time and on budget.</p>
+      </div>
+      <div class="cases" id="case-list"></div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="kicker">Freelance services</p>
+          <h2>Clear numbers. Organized paperwork.</h2>
+        </div>
+        <p class="lead">Practical help for contractors and estimators who need accurate quantities, priced scopes or a clean submittal log.</p>
+      </div>
+      <div class="svc" id="svc"></div>
+      <div class="steps">
+        <div class="step"><i>1</i><div><h3>Send the drawings</h3><p>Plans, specs and the scope you want priced or tracked.</p></div></div>
+        <div class="step"><i>2</i><div><h3>Get a quote</h3><p>I review the scope and reply with a price and turnaround.</p></div></div>
+        <div class="step"><i>3</i><div><h3>Receive the files</h3><p>Marked-up drawings and Excel files, ready to use.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="wrap">
+      <div class="ab">
+        <div>
+          <p class="kicker">About</p>
+          <h2>Hello, I'm Arif.</h2>
+          <p class="lead">I'm a civil engineer with a B.Tech from Lovely Professional University. I work remotely from India on US public works, on US hours, with a background in estimating, site execution and project controls. I care about getting the numbers right and keeping projects moving.</p>
+          <div class="row">
+            <a class="btn solid" href="https://www.linkedin.com/in/arif907" target="_blank" rel="noopener">Ask for my resume</a>
+          </div>
+        </div>
+        <div class="time" id="jobs"></div>
+      </div>
+      <div class="facts">
+        <div><h3>Software</h3><p>Procore, Autodesk Construction Cloud, Bluebeam Revu, PlanSwift, Microsoft Excel, Microsoft Project, AutoCAD, monday.com</p></div>
+        <div><h3>Standards</h3><p>MUTCD traffic control, Caltrans specifications, OSHA, ASTM, ADA, prevailing wage and certified payroll, Buy America</p></div>
+        <div><h3>Education</h3><p>B.Tech, Civil Engineering, 2019 to 2022<br>Diploma, Civil Engineering, 2016 to 2019<br>Lovely Professional University</p></div>
+        <div><h3>Publication</h3><p><a href="https://ijcrt.org/papers/IJCRT2204571.pdf" target="_blank" rel="noopener">GIS and Remote Sensing Integration in Web Application</a>, co-authored, International Journal of Creative Research Thoughts, April 2022</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <h2>Have drawings to price or a role to fill?</h2>
+      <p>Whether you're hiring or need a takeoff, estimate or submittal log, send me a message on LinkedIn and I'll get back to you.</p>
+      <a class="btn" href="https://www.linkedin.com/in/arif907" target="_blank" rel="noopener">Message me on LinkedIn</a>
+      <small>linkedin.com/in/arif907</small>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span>© 2026 Arif Ahmad</span><span>Civil project engineer · Freelance takeoffs and estimates</span></div>
+</footer>
+
+<script>
+{
+const P={
+pipe:'<path d="M10 70h40a10 10 0 0 0 10-10V30h40" /><path d="M100 22v16M10 62v16"/><circle cx="60" cy="30" r="4"/><path d="M120 30h30v40h20"/><path d="M170 62v16"/>',
+valve:'<path d="M20 60h50M110 60h50"/><path d="M70 40v40l40-40v40z"/><path d="M90 50V26M76 26h28"/><path d="M20 50v20M160 50v20"/>',
+street:'<path d="M20 80h140"/><path d="M40 80V56h28v24M112 80V56h28v24"/><path d="M46 56c0-12 16-12 16 0M118 56c0-12 16-12 16 0" /><path d="M54 44v-8M126 44v-8"/><path d="M80 86h20"/>',
+park:'<path d="M20 80h140"/><circle cx="50" cy="40" r="16"/><path d="M50 56v24"/><path d="M110 80V44"/><path d="M104 44h12l-6-12z"/><path d="M80 80c10-14 20-14 30 0" /><path d="M130 80c6-10 16-10 22 0"/>',
+court:'<rect x="30" y="30" width="120" height="56" rx="4"/><path d="M90 30v56"/><circle cx="90" cy="58" r="10"/><path d="M30 48h14v20H30M150 48h-14v20h14"/>',
+shade:'<path d="M30 40l60-18 60 18z"/><path d="M50 40v44M130 40v44"/><path d="M20 84h140"/><path d="M110 84l30-14h20"/><path d="M44 84h12M124 84h12"/>'
+};
+const projects=[
+{name:'Area 07 Septic to Sewer Conversion',where:'Modesto, California',art:'pipe',text:'Converting homes from septic tanks to sewer, with trench shoring, environmental coordination and abandonment of old lines.',chips:['Shoring plans','Bird survey with biologists','Pipeline abandonment','Septic off-haul']},
+{name:'District Wide Backflow Preventer',where:'Dublin, California, school sites',art:'valve',text:'Backflow preventers across school sites, from traffic control and procurement to required testing.',chips:['Traffic control plan','Water and fire procurement','Testing']},
+{name:'14th & O Street Improvements',where:'Sacramento, California',art:'street',text:'Streetscape work with stormwater tie-in, demolition, custom raised planters, planting, paving and signage.',chips:['Stormwater','Demolition','Raised planters','Paving and striping'],win:'Planters designed and built in-house to hold the schedule'},
+{name:'Livermore Community Park Phase V',where:'Folsom, California',art:'park',text:'Park improvements with stormwater controls, a bioretention basin, bike path paving and site lighting.',chips:['SWPPP','Bioretention basin','Paving','Lighting']},
+{name:'Montebello Vista Park Revitalization',where:'Suisun City, California',art:'court',text:'Park renewal with a prefabricated restroom, water and sewer utilities and a basketball and pickleball court.',chips:['Prefab restroom','Utilities','Multi-use court'],win:'$30,000+ change order approved for out-of-scope work'},
+{name:'Shade Structure, El Dorado Elementary School',where:'Stockton, California',art:'shade',text:'A metal shade structure for a school, with foundations, anchor bolts, handrail design and an accessible ramp.',chips:['Foundation','Anchor bolts','Handrail','ADA ramp']}
+];
+const svg=k=>`<svg viewBox="0 0 180 110" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+document.getElementById('projects').innerHTML=projects.map(p=>`<article class="proj"><div class="art">${svg(p.art)}</div><div class="body"><span class="where">${esc(p.where)}</span><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p>${p.win?`<p class="win">${esc(p.win)}</p>`:''}<div class="chips">${p.chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div></div></article>`).join('');
+
+const cases=[
+{name:'14th & O Street Improvements',where:'Sacramento, California',problem:'The custom raised planters had a long lead time, which put the project schedule at risk.',did:'The planters were designed and fabricated in-house instead of waiting on the supplier.',result:'The planters cost less and the work finished on schedule.'},
+{name:'Montebello Vista Park Revitalization',where:'Suisun City, California',problem:'Work on the prefabricated restroom went beyond the contract scope.',did:'I prepared the potential change order and defended it at a city meeting.',result:'The city approved a change order of more than $30,000.'}
+];
+document.getElementById('case-list').innerHTML=cases.map(c=>`<article class="case"><div><span class="where">${esc(c.where)}</span><h3>${esc(c.name)}</h3></div><dl><div><dt>The problem</dt><dd>${esc(c.problem)}</dd></div><div><dt>What we did</dt><dd>${esc(c.did)}</dd></div><div class="result"><dt>Result</dt><dd>${esc(c.result)}</dd></div></dl></article>`).join('');
+
+const I={
+qto:'<path d="M4 20h16M6 20V8l6-4 6 4v12"/><path d="M9 20v-5h6v5"/><path d="M2 4l3 3M5 4L2 7"/>',
+est:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h8"/>',
+log:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="M15 16l1.5 1.5L19 15"/>'
+};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const svc=[
+{k:'qto',name:'Quantity takeoffs',text:'Accurate quantities from your plans, so bids and orders start from real numbers.',list:['Earthwork, concrete, rebar and paving','Underground utilities, pipe and structures','Site work, landscaping and hardscape','Marked-up drawings with every count traced'],tools:'Bluebeam Revu, PlanSwift, Excel'},
+{k:'est',name:'Estimates',text:'Priced scopes built from takeoffs, with material, labor and equipment broken out.',list:['Material, labor and equipment pricing','Bills of quantities and rate analysis','Supplier and subcontractor quote comparison','Clear assumptions and exclusions'],tools:'Excel, PlanSwift, bills of quantities'},
+{k:'log',name:'Submittal logs',text:'A submittal register built from the specs, so nothing is missed and every item is tracked.',list:['Register built from the spec sections','Status, due dates and reviewer tracking','RFI log setup on request','Ready for Procore or Excel'],tools:'Procore, Autodesk Construction Cloud, Excel'}
+];
+document.getElementById('svc').innerHTML=svc.map(s=>`<article><div class="ico">${ico(s.k)}</div><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p><ul>${s.list.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><p class="tools">Tools: ${esc(s.tools)}</p><div class="row" style="align-items:center;justify-content:space-between"><span class="price">Contact for a quote</span><a class="btn ghost small" href="https://www.linkedin.com/in/arif907" target="_blank" rel="noopener">Ask for a quote</a></div></article>`).join('');
+
+const jobs=[
+{when:'Jun 2026 to now',role:'Assistant Project Engineer',org:'California general engineering contractor, remote',text:'Submittals, RFIs, change orders, schedules of values, pay applications and subcontractor coordination on public works projects.'},
+{when:'Nov 2025 to Jun 2026',role:'Project Engineer',org:'Deep Infracon',text:'Lead engineer on a two-building healthcare project, with takeoffs for civil and RCC works and subcontractor invoice checks.'},
+{when:'Aug 2023 to Nov 2025',role:'Project Engineer',org:'Apex Infra Engineering',text:'Estimates, bills of quantities, rate analyses, bar bending schedules and project schedules.'},
+{when:'Aug 2022 to Aug 2023',role:'Freelance Quantity Takeoff Estimator',org:'Self-employed',text:'Quantity takeoffs for civil construction projects.'},
+{when:'May to Aug 2019',role:'Site Engineer Intern',org:'R&B Department, Jammu and Kashmir',text:'Stage estimates, earthwork cut and fill, and soil testing.'}
+];
+const tt=document.getElementById('theme-toggle');
+tt.addEventListener('click',()=>{const r=document.documentElement;const cur=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const n=cur==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('site.theme',n)}catch(e){}});
+document.getElementById('jobs').innerHTML=jobs.map(j=>`<div class="job"><span class="when">${esc(j.when)}</span><div><h3>${esc(j.role)}</h3><span class="where">${esc(j.org)}</span><p>${esc(j.text)}</p></div></div>`).join('');
+}
+</script>
 </body>
 </html>
