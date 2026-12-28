@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Structural Design Suite · Arif Ahmad</title>
-<meta name="claude:search" content="A free structural design calculator for RCC beams, columns and slabs to the Indian code IS 456. Engineers enter spans, sections and loads and get bar sizes, shear links, deflection checks, shear force and bending moment diagrams, material quantities and a bar bending schedule. Clean light layout with tabs and charts, like an engineering design tool.">
-<meta name="description" content="Free RCC beam, column and slab design checks to IS 456:2000, with shear force and bending moment diagrams, material quantities and a bar bending schedule.">
+<meta name="claude:search" content="A free structural design calculator for RCC beams, columns, slabs and isolated footings to the Indian code IS 456. Engineers enter spans, sections and loads and get bar sizes, shear links, deflection checks, shear force and bending moment diagrams, material quantities and a bar bending schedule. Clean light layout with tabs and charts, like an engineering design tool.">
+<meta name="description" content="Free RCC beam, column, slab and footing design checks to IS 456:2000, with shear force and bending moment diagrams, material quantities and a bar bending schedule.">
 <script>
   // theme before paint: saved choice, else the system setting
   (function () {
@@ -16,6 +16,18 @@
     } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
   })();
 </script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Arif Ahmad">
+<meta property="og:title" content="Structural Design Suite, free IS 456 RCC design checks">
+<meta property="og:description" content="Free beam, column, slab and footing design to IS 456:2000, with shear force and bending moment diagrams, material quantities and a bar bending schedule you can download to Excel.">
+<meta property="og:url" content="https://er101arif.github.io/structural-design-suite/design-suite/">
+<meta property="og:image" content="https://er101arif.github.io/structural-design-suite/design-suite/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Structural Design Suite, with a beam and its bending moment diagram">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://er101arif.github.io/structural-design-suite/design-suite/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d6a86'/%3E%3Cpath d='M6 12h20M6 12l-2 4h4zM26 12l-2 4h4zM6 18q10 12 20 0' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -59,6 +71,7 @@
     <button role="tab" class="tab" data-tab="beam" aria-selected="true">Beam</button>
     <button role="tab" class="tab" data-tab="column" aria-selected="false">Column</button>
     <button role="tab" class="tab" data-tab="slab" aria-selected="false">Slab</button>
+    <button role="tab" class="tab" data-tab="footing" aria-selected="false">Footing</button>
     <button role="tab" class="tab" data-tab="bbs" aria-selected="false">Bar bending schedule</button>
     <button role="tab" class="tab" data-tab="history" aria-selected="false">History <span id="history-count" class="badge" hidden></span></button>
   </div>
@@ -147,6 +160,33 @@
     </div>
   </section>
 
+  <!-- FOOTING -->
+  <section class="panel" id="panel-footing" role="tabpanel" hidden>
+    <div class="layout">
+      <aside class="inputs card">
+        <h2>Isolated footing</h2>
+        <div class="col-visual" id="footing-visual" aria-hidden="true"></div>
+        <div class="fields" id="fields-footing"></div>
+        <p class="note">Pad footing under one column, axial load only. Size, depth and bars are worked out for you.</p>
+        <div class="actions">
+          <button class="btn solid" type="button" data-save="footing">Save to history</button>
+          <button class="btn ghost" type="button" data-report="footing">Print report</button>
+        </div>
+      </aside>
+      <div class="results">
+        <div class="status" id="footing-status" role="status"></div>
+        <div class="kpis">
+          <div class="kpi"><span>Size</span><b id="footing-k-size">-</b></div>
+          <div class="kpi"><span>Depth</span><b id="footing-k-depth">-</b></div>
+          <div class="kpi"><span>Bars along x</span><b id="footing-k-bars">-</b></div>
+          <div class="kpi"><span>Utilization</span><b id="footing-k-util">-</b></div>
+        </div>
+        <div class="card"><h3>Design results</h3><dl class="rows" id="footing-rows"></dl></div>
+        <div class="card"><h3>Material quantities</h3><dl class="rows" id="footing-materials"></dl></div>
+      </div>
+    </div>
+  </section>
+
   <!-- BAR BENDING SCHEDULE -->
   <section class="panel" id="panel-bbs" role="tabpanel" hidden>
     <div class="layout">
@@ -177,6 +217,7 @@
           <div class="card-head">
             <h3>Schedule</h3>
             <div class="row">
+              <button class="btn ghost small" type="button" id="bbs-xlsx">Download Excel</button>
               <button class="btn ghost small" type="button" id="bbs-csv">Download CSV</button>
               <button class="btn ghost small" type="button" data-report="bbs">Print report</button>
               <button class="btn ghost small danger" type="button" id="bbs-clear">Clear all</button>
@@ -222,6 +263,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="calculationEngine.js"></script>
 <script src="chartManager.js"></script>
+<script src="xlsxWriter.js"></script>
 <script src="uiManager.js"></script>
 <script src="app.js"></script>
 </body>

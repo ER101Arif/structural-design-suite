@@ -167,15 +167,21 @@
     const dPrime = cover + linkDia + mainGuess / 2;
     const bClear = b - 2 * (cover + linkDia);
 
-    // design forces (kN, kNm), sagging positive
-    let Vmax, Msag, Mhog;
-    if (type === 'cantilever') {
-      Vmax = wu * L; Msag = 0; Mhog = (wu * L * L) / 2;
-    } else if (type === 'fixed') {
-      Vmax = (wu * L) / 2; Msag = (wu * L * L) / 24; Mhog = (wu * L * L) / 12;
-    } else {
-      Vmax = (wu * L) / 2; Msag = (wu * L * L) / 8; Mhog = 0;
-    }
+    // point load (service, kN) at a metres from the left support, or from the fixed end of a cantilever
+    const Ps = Math.max(0, p.P || 0);
+    const a = Math.min(Math.max(p.a || 0, 0), L);
+    const Pu = 1.5 * Ps;
+
+    // deflection needs the section stiffness; short-term, uncracked gross section, service load
+    const E = Ec(fck);
+    const I = (b * D ** 3) / 12;
+    const diagrams = beamDiagrams(type, L, wu, ws, E, I, Pu, Ps, a);
+
+    // design forces (kN, kNm), sagging positive, read off the diagrams
+    const Vmax = Math.max(...diagrams.sfd.map((q) => Math.abs(q.y)));
+    const Msag = Math.max(0, ...diagrams.bmd.map((q) => q.y));
+    const Mhog = Math.max(0, ...diagrams.bmd.map((q) => -q.y));
+    const deflection = Math.max(...diagrams.defl.map((q) => -q.y));
 
     // flexure: bottom steel for sagging, top steel for hogging
     const Astmin = (0.85 * b * d) / fy; // IS 456 cl. 26.5.1.1
@@ -215,13 +221,7 @@
     const Vcap = Vc + (0.87 * fyv * links.Asv * d) / links.sv / 1000;
     const shearOK = tv <= tcmax && Vmax <= Vcap;
 
-    // deflection: short-term, uncracked gross section, service load
-    const E = Ec(fck);
-    const I = (b * D ** 3) / 12;
-    const w = ws; // kN/m = N/mm
     const Lmm = L * 1000;
-    const coef = type === 'cantilever' ? 1 / 8 : type === 'fixed' ? 1 / 384 : 5 / 384;
-    const deflection = (coef * w * Lmm ** 4) / (E * I);
     const deflLimit = Lmm / 250; // IS 456 cl. 23.2(a)
     // span/effective depth (IS 456 cl. 23.2.1, basic values, no modification factor)
     const basicLd = type === 'cantilever' ? 7 : type === 'fixed' ? 26 : 20;
@@ -247,7 +247,7 @@
     return {
       ok: flexOK && shearOK && deflOK,
       checks: { flexOK, shearOK, deflOK, spanDepthOK: spanDepth <= basicLd },
-      loads: { selfWeight, ws, wu },
+      loads: { selfWeight, ws, wu, Ps, Pu, a },
       d, Vmax, Msag, Mhog, Mmax: Math.max(Msag, Mhog),
       sag, hog, bottom, top, Astmin,
       capSag, capHog, utilFlex,
@@ -255,37 +255,75 @@
       deflection, deflLimit, spanDepth, basicLd,
       utilization, Ld,
       materials: { volume, formwork, steelKg, mix: mixMaterials(volume, fck) },
-      diagrams: beamDiagrams(type, L, wu, ws, E, I),
+      diagrams,
     };
   }
 
-  // SFD, BMD and deflected shape, 61 points. x in m, V in kN, M in kNm, y in mm (down negative).
-  function beamDiagrams(type, L, wu, ws, E, I) {
-    const n = 60;
+  // SFD, BMD and deflected shape. x in m, V in kN, M in kNm, y in mm (down negative).
+  // Uniform load wu (factored) / ws (service) plus an optional point load Pu / Ps at a.
+  function beamDiagrams(type, L, wu, ws, E, I, Pu = 0, Ps = 0, a = 0) {
+    const n = 120;
+    const xs = [];
+    for (let i = 0; i <= n; i++) xs.push((i / n) * L);
+    const hasP = Pu > 0;
+    if (hasP) xs.push(a, Math.max(a - 1e-6, 0)); // both sides of the jump in shear
+    xs.sort((p, q) => p - q);
+    const Lmm = L * 1000, am = a * 1000, bm = Lmm - am;
+    const EI = E * I;
+
+    // shear and moment from the point load alone, factored (kN, kNm)
+    function pointVM(x, before) {
+      if (!hasP) return [0, 0];
+      const b = L - a;
+      if (type === 'cantilever') return before ? [Pu, -Pu * (a - x)] : [0, 0];
+      if (type === 'fixed') {
+        const MA = (-Pu * a * b * b) / (L * L);
+        const RA = (Pu * b * b * (3 * a + b)) / L ** 3;
+        return before ? [RA, MA + RA * x] : [RA - Pu, MA + RA * x - Pu * (x - a)];
+      }
+      const RA = (Pu * b) / L;
+      return before ? [RA, RA * x] : [RA - Pu, RA * x - Pu * (x - a)];
+    }
+    // deflection from the point load alone, service (mm, down positive)
+    function pointY(xm) {
+      if (!(Ps > 0)) return 0;
+      const P = Ps * 1000; // N
+      if (type === 'cantilever') return xm <= am ? (P * xm * xm * (3 * am - xm)) / (6 * EI) : (P * am * am * (3 * xm - am)) / (6 * EI);
+      if (type === 'fixed') {
+        if (xm <= am) return (P * bm * bm * xm * xm * (3 * am * Lmm - 3 * am * xm - bm * xm)) / (6 * Lmm ** 3 * EI);
+        const u = Lmm - xm;
+        return (P * am * am * u * u * (3 * bm * Lmm - 3 * bm * u - am * u)) / (6 * Lmm ** 3 * EI);
+      }
+      if (xm <= am) return (P * bm * xm * (Lmm * Lmm - bm * bm - xm * xm)) / (6 * Lmm * EI);
+      const u = Lmm - xm;
+      return (P * am * u * (Lmm * Lmm - am * am - u * u)) / (6 * Lmm * EI);
+    }
+
     const sfd = [], bmd = [], defl = [];
-    const Lmm = L * 1000;
-    for (let i = 0; i <= n; i++) {
-      const x = (i / n) * L;
+    xs.forEach((x, i) => {
       const xm = x * 1000;
+      // the point exactly at a takes the value just after the load (the one before it holds the value just before)
+      const before = hasP ? (type === 'cantilever' ? x < a || (x === a && xs[i + 1] === a) : x < a) : true;
       let V, M, y;
       if (type === 'cantilever') {
         // fixed at x = 0, free at x = L
         V = wu * (L - x);
         M = (-wu * (L - x) ** 2) / 2;
-        y = (ws * xm * xm * (6 * Lmm * Lmm - 4 * Lmm * xm + xm * xm)) / (24 * E * I);
+        y = (ws * xm * xm * (6 * Lmm * Lmm - 4 * Lmm * xm + xm * xm)) / (24 * EI);
       } else if (type === 'fixed') {
         V = wu * (L / 2 - x);
         M = (wu / 12) * (6 * L * x - 6 * x * x - L * L);
-        y = (ws * xm * xm * (Lmm - xm) ** 2) / (24 * E * I);
+        y = (ws * xm * xm * (Lmm - xm) ** 2) / (24 * EI);
       } else {
         V = wu * (L / 2 - x);
         M = (wu * x * (L - x)) / 2;
-        y = (ws * xm * (Lmm ** 3 - 2 * Lmm * xm * xm + xm ** 3)) / (24 * E * I);
+        y = (ws * xm * (Lmm ** 3 - 2 * Lmm * xm * xm + xm ** 3)) / (24 * EI);
       }
-      sfd.push({ x, y: V });
-      bmd.push({ x, y: M });
-      defl.push({ x, y: -y });
-    }
+      const [vp, mp] = pointVM(x, before);
+      sfd.push({ x, y: V + vp });
+      bmd.push({ x, y: M + mp });
+      defl.push({ x, y: -(y + pointY(xm)) });
+    });
     return { sfd, bmd, defl };
   }
 
@@ -575,10 +613,117 @@
     };
   }
 
+  /* ---------- ISOLATED FOOTING ---------- */
+
+  // Square or rectangular pad footing of uniform depth under one column, axial load only (IS 456 cl. 34).
+  // p: { colA, colB mm (column along the footing's length and width), P service kN, sbc kN/m², fck, fy, cover mm }
+  function footing(p) {
+    const { colA, colB, fck, fy, cover } = p;
+    const P = p.P;
+    const sbc = p.sbc;
+    const ceil50 = (v) => Math.ceil(v * 20 - 1e-9) / 20; // round up to 50 mm, in m
+
+    // plan size: footing self-weight and soil on it taken as 10% of the column load, equal projections
+    const Areq = (1.1 * P) / sbc;
+    const c = (colA - colB) / 1000;
+    let B = ceil50((-c + Math.sqrt(c * c + 4 * Areq)) / 2);
+    let L = ceil50(B + c);
+    B = Math.max(B, ceil50(colB / 1000 + 0.3));
+    L = Math.max(L, ceil50(colA / 1000 + 0.3));
+    const area = L * B;
+    const grossPressure = (1.1 * P) / area; // kN/m², service
+    const qu = (1.5 * P) / area; // net factored upward pressure, kN/m²
+    const cx = (L - colA / 1000) / 2; // projection along the length, m
+    const cy = (B - colB / 1000) / 2; // projection along the width, m
+    const MuL = (qu * B * cx * cx) / 2; // kNm at the column face, bars along the length
+    const MuB = (qu * L * cy * cy) / 2; // kNm at the column face, bars along the width
+
+    const dia = 12;
+    const ksP = Math.min(1, 0.5 + Math.min(colA, colB) / Math.max(colA, colB));
+    const tauP = ksP * 0.25 * Math.sqrt(fck); // cl. 31.6.3.1
+    const R = rLim(fck, fy);
+    let best = null;
+    for (let D = 300; D <= 2500; D += 25) {
+      const d = D - cover - dia; // average of the two layers
+      const dL = d + dia / 2, dB = d - dia / 2;
+
+      // steel each way (mm² over the whole footing width)
+      const AminL = 0.0012 * B * 1000 * D, AminB = 0.0012 * L * 1000 * D; // cl. 26.5.2.1
+      const singly = MuL * 1e6 <= R * B * 1000 * dL * dL && MuB * 1e6 <= R * L * 1000 * dB * dB;
+      if (!singly) continue;
+      const AstL = Math.max(designFlexure(MuL * 1e6, B * 1000, dL, fck, fy, 0).Ast, AminL);
+      const AstB = Math.max(designFlexure(MuB * 1e6, L * 1000, dB, fck, fy, 0).Ast, AminB);
+      const barsL = slabBars(AstL / B, Math.min(3 * dL, 300), [12, 16, 20, 25]); // per metre of width
+      const barsB = slabBars(AstB / L, Math.min(3 * dB, 300), [12, 16, 20, 25]);
+      const provL = barsL.area * B, provB = barsB.area * L;
+
+      // one-way shear at d from the column face (cl. 34.2.4.1 a)
+      const VuL = Math.max(0, qu * B * (cx - dL / 1000));
+      const VuB = Math.max(0, qu * L * (cy - dB / 1000));
+      const tvL = (VuL * 1000) / (B * 1000 * dL), tvB = (VuB * 1000) / (L * 1000 * dB);
+      const tcL = tauC(fck, (100 * provL) / (B * 1000 * dL));
+      const tcB = tauC(fck, (100 * provB) / (L * 1000 * dB));
+
+      // punching shear at d/2 from the column face (cl. 34.2.4.1 b)
+      const a1 = colA + d, b1 = colB + d;
+      const b0 = 2 * (a1 + b1);
+      const Vp = Math.max(0, qu * (area - (a1 * b1) / 1e6));
+      const tvP = (Vp * 1000) / (b0 * d);
+
+      const shearOK = tvL <= tcL && tvB <= tcB;
+      const punchOK = tvP <= tauP;
+      best = { D, d, dL, dB, AstL, AstB, barsL, barsB, provL, provB, VuL, VuB, tvL, tvB, tcL, tcB, b0, Vp, tvP, shearOK, punchOK };
+      if (shearOK && punchOK) break;
+    }
+
+    const r = best;
+    // development length from the column face (cl. 34.2.4.3)
+    const LdL = developmentLength(r.barsL.dia, fy, fck);
+    const LdB = developmentLength(r.barsB.dia, fy, fck);
+    const ldOK = LdL <= cx * 1000 - cover && LdB <= cy * 1000 - cover;
+    // bearing at the column base (cl. 34.4)
+    const A1 = Math.min(L * 1000, colA + 4 * r.D) * Math.min(B * 1000, colB + 4 * r.D);
+    const A2 = colA * colB;
+    const bearingAllow = 0.45 * fck * Math.min(2, Math.sqrt(A1 / A2));
+    const bearingStress = (1.5 * P * 1000) / A2;
+    const bearingOK = bearingStress <= bearingAllow;
+    const pressureOK = grossPressure <= sbc * 1.0001;
+
+    // short-direction steel in the central band of width B (cl. 34.3.1 c)
+    const beta = Math.max(L, B) / Math.min(L, B);
+    const bandShare = beta > 1.0001 ? 2 / (beta + 1) : 1;
+    const shortDir = L < B ? 'x' : 'y';
+
+    const flexOK = true; // depth is chosen so the section stays singly reinforced
+    const ok = r.shearOK && r.punchOK && ldOK && bearingOK && pressureOK;
+    const utilization = Math.max(r.tvL / r.tcL, r.tvB / r.tcB, r.tvP / tauP, bearingStress / bearingAllow, grossPressure / sbc);
+
+    // materials
+    const volume = area * (r.D / 1000);
+    const formwork = 2 * (L + B) * (r.D / 1000);
+    const nL = Math.floor((B * 1000 - 2 * cover) / r.barsL.s) + 1;
+    const nB = Math.floor((L * 1000 - 2 * cover) / r.barsB.s) + 1;
+    const lenL = L - (2 * cover) / 1000, lenB = B - (2 * cover) / 1000;
+    const steelKg = nL * lenL * barWeightPerM(r.barsL.dia) + nB * lenB * barWeightPerM(r.barsB.dia);
+
+    return {
+      ok, checks: { flexOK, shearOK: r.shearOK, punchOK: r.punchOK, ldOK, bearingOK, pressureOK },
+      L, B, area, Areq, grossPressure, qu, cx, cy, MuL, MuB,
+      D: r.D, d: r.d, dL: r.dL, dB: r.dB,
+      AstL: r.AstL, AstB: r.AstB,
+      barsL: { ...r.barsL, n: nL, length: lenL }, barsB: { ...r.barsB, n: nB, length: lenB },
+      oneWay: { VuL: r.VuL, VuB: r.VuB, tvL: r.tvL, tvB: r.tvB, tcL: r.tcL, tcB: r.tcB },
+      punching: { b0: r.b0, Vp: r.Vp, tv: r.tvP, tc: tauP, ks: ksP },
+      LdL, LdB, bearingStress, bearingAllow, bandShare, beta, shortDir,
+      utilization,
+      materials: { volume, formwork, steelKg, mix: mixMaterials(volume, fck) },
+    };
+  }
+
   window.calculationEngine = {
     Ec, xuMaxRatio, rLim, tauC, tauCMax, bondStress, developmentLength,
     designFlexure, momentCapacity, pickBars, barsText, barArea, barWeightPerM,
     mixMaterials, beam, beamDiagrams, column, columnBars, uniaxialCapacity, slab, slabBars,
-    modificationFactor,
+    modificationFactor, footing,
   };
 })();

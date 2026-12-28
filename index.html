@@ -7,8 +7,20 @@
 <script>
 (function(){try{var t=localStorage.getItem('site.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
-<meta name="claude:search" content="A personal portfolio and freelance services website for a civil project engineer who works on US public works projects. Visitors browse six featured projects, read about three freelance services (quantity takeoffs, estimates and submittal logs) and reach him through LinkedIn. Clean, light, product-site style with large type, rounded cards and a calm blue accent.">
+<meta name="claude:search" content="A personal portfolio and freelance services website for a civil project engineer who works on US public works projects. Visitors browse six featured projects and two case studies, read about three freelance services (quantity takeoffs, estimates and submittal logs) and reach him through LinkedIn. Clean, light, product-site style with large type, rounded cards and a calm blue accent.">
 <meta name="description" content="Arif Ahmad, civil project engineer on US public works projects. Freelance quantity takeoffs, estimates and submittal logs.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Arif Ahmad">
+<meta property="og:title" content="Arif Ahmad, civil project engineer">
+<meta property="og:description" content="Project engineer on US public works projects. Freelance quantity takeoffs, estimates and submittal logs, plus a free IS 456 structural design suite.">
+<meta property="og:url" content="https://er101arif.github.io/structural-design-suite/">
+<meta property="og:image" content="https://er101arif.github.io/structural-design-suite/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arif Ahmad, civil project engineer, with a beam and bending moment drawing">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://er101arif.github.io/structural-design-suite/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d6a86'/%3E%3Cpath d='M6 12h20M6 12l-2 4h4zM26 12l-2 4h4zM6 18q10 12 20 0' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -84,6 +96,17 @@ nav{display:flex;align-items:center;gap:24px;height:64px}
 .dot{width:10px;height:10px;border-radius:50%;background:#3aa76d;flex:none;box-shadow:0 0 0 4px color-mix(in srgb,#3aa76d 22%,transparent)}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.suite-card{max-width:520px;margin:0 auto}}
 
+/* case studies */
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:860px){.cases{grid-template-columns:minmax(0,1fr)}}
+.case{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(24px,3vw,36px);display:flex;flex-direction:column;gap:20px}
+.case .where{font-size:14px;font-weight:600;color:var(--mute)}
+.case h3{font-size:clamp(20px,2vw,24px)}
+.case dl{margin:0;display:grid;gap:16px}
+.case dt{font-weight:700;font-size:14px;color:var(--accent);margin-bottom:4px}
+.case dd{margin:0;color:var(--mute)}
+.case .result{background:var(--accent-soft);border-radius:18px;padding:16px 18px}
+.case .result dd{color:var(--ink);font-weight:600}
 /* figures */
 .figs{background:var(--soft);padding:40px 0}
 .figs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
@@ -166,6 +189,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
     <a class="brand" href="#top">Arif Ahmad</a>
     <div class="links">
       <a href="#work">Work</a>
+      <a href="#cases">Case studies</a>
       <a href="#services">Services</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
@@ -196,7 +220,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
       <a class="suite-card" href="design-suite/">
         <span class="k">Free tool</span>
         <h3>Structural Design Suite</h3>
-        <p>RCC beam, column and slab checks to IS 456, with shear force and bending moment diagrams, material quantities and a bar bending schedule.</p>
+        <p>RCC beam, column, slab and footing checks to IS 456, with shear force and bending moment diagrams, material quantities and a bar bending schedule you can download to Excel.</p>
         <svg viewBox="0 0 320 170" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M30 40h260"/><path d="M30 40l-10 16h20zM290 40l-10 16h20z"/><path d="M14 60h32M274 60h32"/>
           <path d="M60 24v12M100 24v12M140 24v12M180 24v12M220 24v12M260 24v12" opacity=".55"/><path d="M50 22h220" opacity=".55"/>
@@ -253,6 +277,19 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
           <p>I flagged a precast structure submittal whose lid load rating, dimensions and coatings didn't meet H20 and ASTM requirements, before fabrication, avoiding rejection, return freight and delay.</p>
         </article>
       </div>
+    </div>
+  </section>
+
+  <section id="cases" style="background:var(--soft)">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <p class="kicker">Case studies</p>
+          <h2>Problems solved on site</h2>
+        </div>
+        <p class="lead">Two examples of keeping a public works project on time and on budget.</p>
+      </div>
+      <div class="cases" id="case-list"></div>
     </div>
   </section>
 
@@ -331,6 +368,12 @@ const projects=[
 const svg=k=>`<svg viewBox="0 0 180 110" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]}</svg>`;
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 document.getElementById('projects').innerHTML=projects.map(p=>`<article class="proj"><div class="art">${svg(p.art)}</div><div class="body"><span class="where">${esc(p.where)}</span><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p>${p.win?`<p class="win">${esc(p.win)}</p>`:''}<div class="chips">${p.chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div></div></article>`).join('');
+
+const cases=[
+{name:'14th & O Street Improvements',where:'Sacramento, California',problem:'The custom raised planters had a long lead time, which put the project schedule at risk.',did:'The planters were designed and fabricated in-house instead of waiting on the supplier.',result:'The planters cost less and the work finished on schedule.'},
+{name:'Montebello Vista Park Revitalization',where:'Suisun City, California',problem:'Work on the prefabricated restroom went beyond the contract scope.',did:'I prepared the potential change order and defended it at a city meeting.',result:'The city approved a change order of more than $30,000.'}
+];
+document.getElementById('case-list').innerHTML=cases.map(c=>`<article class="case"><div><span class="where">${esc(c.where)}</span><h3>${esc(c.name)}</h3></div><dl><div><dt>The problem</dt><dd>${esc(c.problem)}</dd></div><div><dt>What we did</dt><dd>${esc(c.did)}</dd></div><div class="result"><dt>Result</dt><dd>${esc(c.result)}</dd></div></dl></article>`).join('');
 
 const I={
 qto:'<path d="M4 20h16M6 20V8l6-4 6 4v12"/><path d="M9 20v-5h6v5"/><path d="M2 4l3 3M5 4L2 7"/>',

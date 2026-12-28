@@ -39,6 +39,9 @@
       { key: 'DL', label: 'Dead load', q: 'lineLoad', def: 10, min: 0, max: 500, step: 0.5, pair: 1 },
       { key: 'LL', label: 'Live load', q: 'lineLoad', def: 15, min: 0, max: 500, step: 0.5, pair: 2 },
       { key: 'selfWeight', label: 'Add self-weight of the beam', check: true, def: true },
+      { group: 'Point load (optional, service)' },
+      { key: 'P', label: 'Point load', q: 'force', def: 0, min: 0, max: 5000, step: 1, pair: 1 },
+      { key: 'a', label: 'Distance from left end', q: 'length', def: 3, min: 0, max: 30, step: 0.1, pair: 2 },
       { group: 'Materials' },
       { key: 'fck', label: 'Concrete', options: GRADES_C, def: '25', pair: 1 },
       { key: 'fy', label: 'Steel', options: GRADES_S, def: '500', pair: 2 },
@@ -73,7 +76,19 @@
       { key: 'fck', label: 'Concrete', options: GRADES_C, def: '25', pair: 1 },
       { key: 'fy', label: 'Steel', options: GRADES_S, def: '500', pair: 2 },
     ],
+    footing: [
+      { group: 'Column and load' },
+      { key: 'colA', label: 'Column size along x', unit: 'mm', def: 300, min: 150, max: 2000, step: 5, pair: 1 },
+      { key: 'colB', label: 'Column size along y', unit: 'mm', def: 450, min: 150, max: 2000, step: 5, pair: 2 },
+      { key: 'P', label: 'Column load (service)', q: 'force', def: 1000, min: 10, max: 20000, step: 10 },
+      { group: 'Soil and materials' },
+      { key: 'sbc', label: 'Safe bearing capacity of soil', q: 'areaLoad', def: 200, min: 20, max: 2000, step: 5 },
+      { key: 'cover', label: 'Clear cover', unit: 'mm', def: 50, min: 40, max: 100, step: 5 },
+      { key: 'fck', label: 'Concrete', options: GRADES_C, def: '25', pair: 1 },
+      { key: 'fy', label: 'Steel', options: GRADES_S, def: '500', pair: 2 },
+    ],
   };
+  const MODULES = ['beam', 'column', 'slab', 'footing'];
 
   const NUMERIC_SELECTS = ['fck', 'fy', 'kEff'];
 
@@ -90,6 +105,7 @@
     beam: defaults('beam'),
     column: defaults('column'),
     slab: defaults('slab'),
+    footing: defaults('footing'),
     bbs: { project: '', bars: [] },
     history: [],
   };
@@ -126,8 +142,8 @@
       const s = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (!s) return;
       state.units = s.units === 'imperial' ? 'imperial' : 'metric';
-      state.tab = ['beam', 'column', 'slab', 'bbs', 'history'].includes(s.tab) ? s.tab : 'beam';
-      ['beam', 'column', 'slab'].forEach((m) => { state[m] = cleanModule(m, s[m]); });
+      state.tab = [...MODULES, 'bbs', 'history'].includes(s.tab) ? s.tab : 'beam';
+      MODULES.forEach((m) => { state[m] = cleanModule(m, s[m]); });
       state.bbs = { project: String((s.bbs && s.bbs.project) || '').slice(0, 80), bars: cleanBars(s.bbs && s.bbs.bars) };
       state.history = Array.isArray(s.history) ? s.history.slice(0, 50).filter((h) => FIELDS[h.module]).map((h) => ({
         id: h.id, time: h.time, module: h.module, ok: !!h.ok, summary: String(h.summary || '').slice(0, 200), inputs: cleanModule(h.module, h.inputs),
@@ -226,7 +242,7 @@
     const r = ce.beam(s);
     results.beam = { s, r };
     const u = U(), k = u.k;
-    $('beam-visual').innerHTML = ui.beamSVG(s.type);
+    $('beam-visual').innerHTML = ui.beamSVG(s.type, s.P > 0 ? Math.min(s.a, s.L) / s.L : null);
 
     const problems = [];
     if (!r.checks.flexOK) problems.push('bending');
@@ -246,6 +262,7 @@
     ui.rows('beam-rows', [
       ['Factored load wu', `${f(r.loads.wu, 'lineLoad', 2)}`],
       ['Self-weight included', s.selfWeight ? f(r.loads.selfWeight, 'lineLoad', 2) : 'No'],
+      r.loads.Ps > 0 ? ['Point load Pu', `${f(r.loads.Pu, 'force')} at ${f(r.loads.a, 'length', 2)} from the left end`] : null,
       ['Effective depth d', `${num(r.d, 0)} mm`],
       ['Sagging moment', r.Msag > 0 ? f(r.Msag, 'moment') : '-'],
       ['Hogging moment', r.Mhog > 0 ? f(r.Mhog, 'moment') : '-'],
@@ -349,6 +366,51 @@
     materialsRows('slab-materials', r.materials, s.fck);
   }
 
+  /* ---------- FOOTING ---------- */
+  function runFooting() {
+    const s = asNumbers(state.footing);
+    const r = ce.footing(s);
+    results.footing = { s, r };
+    const u = U(), k = u.k;
+    const f = (v, q, d = 2) => `${num(v * k[q], d)} ${esc(u[q])}`;
+    $('footing-visual').innerHTML = ui.footingSVG(r.L, r.B, s.colA, s.colB, r.barsL.s, r.barsB.s);
+
+    const problems = [];
+    if (!r.checks.pressureOK) problems.push('soil pressure');
+    if (!r.checks.shearOK) problems.push('one-way shear');
+    if (!r.checks.punchOK) problems.push('punching shear');
+    if (!r.checks.ldOK) problems.push('bar anchorage');
+    if (!r.checks.bearingOK) problems.push('bearing under the column');
+    if (r.ok) ui.status('footing-status', 'pass', 'Footing is adequate.', `Highest check uses ${pct(r.utilization)} of capacity.`);
+    else ui.status('footing-status', 'fail', `Footing fails in ${problems.join(', ')}.`, r.checks.ldOK ? 'Enlarge the column or use a higher concrete grade.' : 'Use smaller bars, hooks at the ends, or a bigger footing.');
+
+    const size = `${num(r.L * k.length, 2)} × ${num(r.B * k.length, 2)} ${esc(u.length)}`;
+    ui.setText('footing-k-size', `${num(r.L * k.length, 2)} × ${num(r.B * k.length, 2)} ${u.length}`);
+    ui.setText('footing-k-depth', `${num(r.D, 0)} mm`);
+    ui.setText('footing-k-bars', `T${r.barsL.dia} @ ${r.barsL.s}`);
+    ui.setText('footing-k-util', pct(r.utilization));
+    const band = r.bandShare < 0.98
+      ? ['Short direction band', `Put ${pct(r.bandShare)} of the bars along ${r.shortDir} in the central ${num(Math.min(r.L, r.B) * k.length, 2)} ${esc(u.length)} (cl. 34.3.1)`]
+      : null;
+    ui.rows('footing-rows', [
+      ['Footing size (x × y)', size],
+      ['Area provided / needed', `${num(r.area * k.length * k.length, 2)} / ${num(r.Areq * k.length * k.length, 2)} ${state.units === 'imperial' ? 'ft²' : 'm²'}`],
+      ['Soil pressure / safe bearing', `${f(r.grossPressure, 'areaLoad', 1)} / ${f(s.sbc, 'areaLoad', 1)} ${mark(r.checks.pressureOK)}`],
+      ['Net factored pressure qu', f(r.qu, 'areaLoad', 1)],
+      ['Overall depth D', `${num(r.D, 0)} mm (d = ${num(r.d, 0)} mm)`],
+      ['Moment at column face, x / y', `${f(r.MuL, 'moment', 1)} / ${f(r.MuB, 'moment', 1)}`],
+      ['Bars along x', `${r.barsL.n} T${r.barsL.dia} @ ${r.barsL.s} mm c/c, ${f(r.barsL.length, 'length')} long`],
+      ['Bars along y', `${r.barsB.n} T${r.barsB.dia} @ ${r.barsB.s} mm c/c, ${f(r.barsB.length, 'length')} long`],
+      band,
+      ['One-way shear x: τv / τc', `${num(r.oneWay.tvL, 2)} / ${num(r.oneWay.tcL, 2)} N/mm² ${mark(r.oneWay.tvL <= r.oneWay.tcL)}`],
+      ['One-way shear y: τv / τc', `${num(r.oneWay.tvB, 2)} / ${num(r.oneWay.tcB, 2)} N/mm² ${mark(r.oneWay.tvB <= r.oneWay.tcB)}`],
+      ['Punching shear τv / ks·0.25√fck', `${num(r.punching.tv, 2)} / ${num(r.punching.tc, 2)} N/mm² ${mark(r.checks.punchOK)}`],
+      ['Development length x / y', `${num(r.LdL, 0)} / ${num(r.LdB, 0)} mm, available ${num(r.cx * 1000 - s.cover, 0)} / ${num(r.cy * 1000 - s.cover, 0)} mm ${mark(r.checks.ldOK)}`],
+      ['Bearing under the column', `${num(r.bearingStress, 2)} / ${num(r.bearingAllow, 2)} N/mm² ${mark(r.checks.bearingOK)}`],
+    ]);
+    materialsRows('footing-materials', r.materials, s.fck);
+  }
+
   function materialsRows(id, m, fck) {
     ui.rows(id, [
       ['Concrete', `${num(m.volume, 3)} m³`],
@@ -372,6 +434,7 @@
       if (module === 'beam') runBeam();
       else if (module === 'column') runColumn();
       else if (module === 'slab') runSlab();
+      else if (module === 'footing') runFooting();
     } catch (e) {
       console.error(e);
       ui.toast('Could not calculate with these inputs', 'error');
@@ -384,6 +447,7 @@
     const u = U(), k = u.k;
     if (module === 'beam') return `${s.type.replace('-', ' ')}, ${num(s.L * k.length, 2)} ${u.length} span, ${s.b}×${s.D} mm, bottom ${ce.barsText(r.bottom)}`;
     if (module === 'column') return `${s.shape}, ${s.b}${s.shape === 'rectangular' ? '×' + s.D : ''} mm, Pu ${num(s.Pu * k.force, 0)} ${u.force}, ${r.r ? r.r.n + ' T' + r.r.dia : 'no arrangement'}`;
+    if (module === 'footing') return `${num(r.L * k.length, 2)} × ${num(r.B * k.length, 2)} ${u.length}, ${r.D} mm deep, P ${num(s.P * k.force, 0)} ${u.force}, T${r.barsL.dia} @ ${r.barsL.s}`;
     return `${s.type}, ${num(s.Lx * k.length, 2)} × ${num(s.Ly * k.length, 2)} ${u.length}, ${s.t} mm, T${r.main.dia} @ ${r.main.s}`;
   }
   function saveHistory(module) {
@@ -400,7 +464,7 @@
     badge.hidden = state.history.length === 0;
     badge.textContent = state.history.length;
     if (!state.history.length) { list.innerHTML = '<li class="meta">Nothing saved yet. Use Save to history on any design.</li>'; return; }
-    const names = { beam: 'Beam', column: 'Column', slab: 'Slab' };
+    const names = { beam: 'Beam', column: 'Column', slab: 'Slab', footing: 'Footing' };
     list.innerHTML = state.history.map((h) => `
       <li>
         <div><strong>${names[h.module]}</strong> <span class="pill ${h.ok ? 'pass' : 'fail'}">${h.ok ? 'PASS' : 'FAIL'}</span>
@@ -487,6 +551,30 @@
     ui.download(`${name}.csv`, lines.join('\r\n'), 'text/csv');
   }
 
+  function bbsXLSX() {
+    if (!state.bbs.bars.length) return ui.toast('Add a bar first', 'error');
+    if (!window.xlsxWriter) return bbsCSV();
+    const rows = [['Mark', 'Description', 'Dia (mm)', 'Shape', 'Cutting length (m)', 'No. of bars', 'Total length (m)', 'Weight (kg)']];
+    let totalLen = 0, totalKg = 0;
+    const bySize = {};
+    state.bbs.bars.forEach((b, i) => {
+      const len = Math.round(b.length * b.qty * 100) / 100;
+      const kg = Math.round(len * ce.barWeightPerM(b.dia) * 100) / 100;
+      totalLen += len; totalKg += kg;
+      bySize[b.dia] = (bySize[b.dia] || 0) + kg;
+      rows.push([`B${i + 1}`, b.description, b.dia, SHAPES[b.shape], b.length, b.qty, len, kg]);
+    });
+    rows.push(['Total', '', '', '', '', '', Math.round(totalLen * 100) / 100, Math.round(totalKg * 100) / 100]);
+    const title = state.bbs.project ? [[`Project: ${state.bbs.project}`], []] : [];
+    const summary = [['Bar size', 'Weight (kg)'], ...Object.keys(bySize).map(Number).sort((a, b) => a - b).map((d) => [`T${d}`, Math.round(bySize[d] * 100) / 100]), ['Total', Math.round(totalKg * 100) / 100], [], ['Weight uses d²/162 kg per metre.']];
+    const bytes = window.xlsxWriter.build([
+      { name: 'Bar bending schedule', rows: [...title, ...rows], widths: [8, 34, 10, 14, 18, 12, 16, 12], boldRows: [0, title.length, title.length + rows.length - 1] },
+      { name: 'Weight by size', rows: summary, widths: [14, 14], boldRows: [0, summary.length - 3] },
+    ]);
+    const name = (state.bbs.project || 'bar-bending-schedule').replace(/[^\w-]+/g, '-').slice(0, 60);
+    ui.download(`${name}.xlsx`, bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
+
   /* ---------- printable reports ---------- */
   function reportHTML(module) {
     const u = U();
@@ -514,7 +602,7 @@
       const imgs = ['sfd', 'bmd', 'defl'].map((k) => window.chartManager.toImage(k)).filter(Boolean).map((src) => `<img src="${src}" alt="">`).join('');
       return head('Beam design report') + verdict('beam-status') + '<h2>Inputs</h2>' + inputs('beam') + '<h2>Results</h2>' + table('beam-rows') + '<h2>Diagrams</h2>' + imgs +
         '<h2>Material quantities</h2>' + table('beam-materials') +
-        '<h2>Assumptions</h2><ul><li>Uniform load over the full span, load factor 1.5 (IS 456 Table 18).</li><li>Effective depth assumes T8 links and T16 main bars.</li><li>Deflection is short-term on the uncracked section under service load; long-term effects are not included.</li><li>Shear is checked at the support face; links fy taken as 415 or less.</li></ul>' + foot;
+        '<h2>Assumptions</h2><ul><li>Uniform load over the full span, plus the point load if entered, load factor 1.5 (IS 456 Table 18).</li><li>Effective depth assumes T8 links and T16 main bars.</li><li>Deflection is short-term on the uncracked section under service load; long-term effects are not included.</li><li>Shear is checked at the support face; links fy taken as 415 or less.</li></ul>' + foot;
     }
     if (module === 'column') {
       return head('Column design report') + verdict('column-status') + '<h2>Inputs</h2>' + inputs('column') + '<h2>Results</h2>' + table('column-rows') + '<h2>Material quantities</h2>' + table('column-materials') +
@@ -523,6 +611,10 @@
     if (module === 'slab') {
       return head('Slab design report') + verdict('slab-status') + '<h2>Inputs</h2>' + inputs('slab') + '<h2>Results</h2>' + table('slab-rows') + '<h2>Material quantities</h2>' + table('slab-materials') +
         '<h2>Assumptions</h2><ul><li>Moments per metre width. Two-way coefficients from IS 456 Table 27, corners not held down.</li><li>Deflection by span/effective depth (cl. 23.2.1) with the tension steel modification factor.</li></ul>' + foot;
+    }
+    if (module === 'footing') {
+      return head('Isolated footing design report') + verdict('footing-status') + '<h2>Inputs</h2>' + inputs('footing') + '<h2>Results</h2>' + table('footing-rows') + '<h2>Material quantities</h2>' + table('footing-materials') +
+        '<h2>Assumptions</h2><ul><li>Axial load only, no moment at the column base. Footing self-weight and soil above taken as 10% of the column load.</li><li>Uniform depth; bending at the column face, one-way shear at d and punching shear at d/2 from the face (IS 456 cl. 34.2).</li><li>Minimum steel 0.12% each way; depth chosen so no shear steel is needed.</li></ul>' + foot;
     }
     // bbs
     const rowsHtml = state.bbs.bars.map((b, i) => {
@@ -540,7 +632,7 @@
 
   /* ---------- project files ---------- */
   function exportProject() {
-    const data = { type: 'civil-suite-project', version: 2, saved: new Date().toISOString(), units: state.units, beam: state.beam, column: state.column, slab: state.slab, bbs: state.bbs };
+    const data = { type: 'civil-suite-project', version: 2, saved: new Date().toISOString(), units: state.units, beam: state.beam, column: state.column, slab: state.slab, footing: state.footing, bbs: state.bbs };
     ui.download(`design-suite-project-${new Date().toISOString().slice(0, 10)}.civiljson`, JSON.stringify(data, null, 2), 'application/json');
   }
   function importProject(file) {
@@ -555,6 +647,7 @@
         state.beam = cleanModule('beam', d.beam || (d.state && d.state.beam));
         state.column = cleanModule('column', d.column);
         state.slab = cleanModule('slab', d.slab);
+        state.footing = cleanModule('footing', d.footing);
         state.bbs = { project: String((d.bbs && (d.bbs.project || d.bbs.projectName)) || '').slice(0, 80), bars: cleanBars(d.bbs && d.bbs.bars) };
         state.units = d.units === 'imperial' ? 'imperial' : 'metric';
         $('unit-system').value = state.units;
@@ -569,7 +662,7 @@
   }
 
   function rebuildAll() {
-    ['beam', 'column', 'slab'].forEach((m) => { buildFields(m); run(m); });
+    MODULES.forEach((m) => { buildFields(m); run(m); });
     renderBBS();
     renderHistory();
   }
@@ -636,6 +729,7 @@
       }
     });
     $('bbs-csv').addEventListener('click', bbsCSV);
+    $('bbs-xlsx').addEventListener('click', bbsXLSX);
     $('bbs-clear').addEventListener('click', () => {
       if (!state.bbs.bars.length || !confirm('Clear the whole schedule?')) return;
       state.bbs.bars = [];
@@ -645,7 +739,7 @@
 
     // keyboard: Ctrl/Cmd + P prints the open module's report
     document.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && ['beam', 'column', 'slab', 'bbs'].includes(state.tab)) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && [...MODULES, 'bbs'].includes(state.tab)) {
         e.preventDefault();
         printReport(state.tab);
       }

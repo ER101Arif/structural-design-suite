@@ -84,7 +84,7 @@
   }
 
   /* drawings */
-  function beamSVG(type) {
+  function beamSVG(type, pointAt) {
     const support = (x) => `<path d="M${x - 12} 78 L${x} 60 L${x + 12} 78 Z" fill="none" stroke="currentColor" stroke-width="2"/>`;
     const roller = (x) => `<path d="M${x - 12} 74 L${x} 60 L${x + 12} 74 Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="${x - 6}" cy="79" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="${x + 6}" cy="79" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
     const wall = (x, dir) => {
@@ -100,7 +100,29 @@
     if (type === 'cantilever') ends = wall(34, -1);
     else if (type === 'fixed') ends = wall(40, -1) + wall(280, 1);
     else ends = support(48) + roller(272);
-    return `<svg viewBox="0 0 320 100" role="img"><line x1="${x0}" y1="21" x2="${x1}" y2="21" stroke="var(--accent)" stroke-width="1.6"/>${arrows}${beamRect}${ends}</svg>`;
+    let point = '';
+    if (pointAt !== null && pointAt !== undefined && isFinite(pointAt)) {
+      const px = x0 + pointAt * (x1 - x0);
+      point = `<line x1="${px}" y1="4" x2="${px}" y2="44" stroke="currentColor" stroke-width="2.6"/><path d="M${px - 6} 37 L${px} 46 L${px + 6} 37" fill="none" stroke="currentColor" stroke-width="2.6"/><text x="${px + 6}" y="12" font-size="11" font-weight="700" fill="currentColor">P</text>`;
+    }
+    return `<svg viewBox="0 0 320 100" role="img"><line x1="${x0}" y1="21" x2="${x1}" y2="21" stroke="var(--accent)" stroke-width="1.6"/>${arrows}${beamRect}${ends}${point}</svg>`;
+  }
+
+  // plan of a pad footing (L along x, B along y, in m) with the column (mm) and a few bars each way
+  function footingSVG(L, B, colA, colB, sL, sB) {
+    const size = 150, pad = 12;
+    const s = (size - 2 * pad) / Math.max(L, B);
+    const w = L * s, h = B * s;
+    const x = (size - w) / 2, y = (size - h) / 2;
+    const cw = (colA / 1000) * s, chh = (colB / 1000) * s;
+    let bars = '';
+    const nx = Math.max(3, Math.min(9, Math.round((B * 1000) / sL / 2)));
+    const ny = Math.max(3, Math.min(9, Math.round((L * 1000) / sB / 2)));
+    for (let i = 1; i <= nx; i++) { const yy = y + (i * h) / (nx + 1); bars += `<line x1="${x + 5}" y1="${yy}" x2="${x + w - 5}" y2="${yy}" stroke="currentColor" stroke-width="1" opacity=".45"/>`; }
+    for (let i = 1; i <= ny; i++) { const xx = x + (i * w) / (ny + 1); bars += `<line x1="${xx}" y1="${y + 5}" x2="${xx}" y2="${y + h - 5}" stroke="currentColor" stroke-width="1" opacity=".45"/>`; }
+    return `<svg viewBox="0 0 ${size} ${size}" role="img"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>${bars}` +
+      `<rect x="${(size - cw) / 2}" y="${(size - chh) / 2}" width="${cw}" height="${chh}" fill="var(--accent)"/>` +
+      `<text x="${size / 2}" y="${size - 1}" font-size="10" text-anchor="middle" fill="currentColor">x</text><text x="3" y="${size / 2 + 3}" font-size="10" fill="currentColor">y</text></svg>`;
   }
 
   function columnSVG(shape, b, D, bars, barDia) {
@@ -143,5 +165,5 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
-  window.ui = { $, esc, num, pct, mark, toast, rows, status, setText, initTabs, initTheme, beamSVG, columnSVG, printReport, download };
+  window.ui = { $, esc, num, pct, mark, toast, rows, status, setText, initTabs, initTheme, beamSVG, columnSVG, footingSVG, printReport, download };
 })();
